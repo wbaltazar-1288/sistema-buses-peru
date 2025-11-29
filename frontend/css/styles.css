@@ -1,0 +1,108 @@
+/* Fondo rojo temporal */
+body {
+  background-image: url('../img/ViaPeru.png');
+  background-size: cover;          /* La imagen cubre toda la pantalla */
+  background-position: center;     /* Centrada siempre */
+  background-repeat: no-repeat;    /* No se repite */
+  background-attachment: fixed;    /* 🔒 La imagen queda fija al hacer scroll */
+  height: 100vh;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+
+
+
+/* Ajuste para compensar el menú fijo */
+.main-container {
+  padding-top: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 90vh; /* menos altura = sube el bloque */
+  margin-bottom: 50px;
+}
+
+/* Contenedor del buscador */
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: white;
+  padding: 1rem 2rem;
+  border-radius: 50px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  flex-wrap: nowrap;
+}
+
+/* Inputs y selects */
+.search-container select,
+.search-container input {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+/* Botón de búsqueda */
+.search-btn {
+  background: linear-gradient(135deg, #6a00f4, #d6006b);
+  color: white;
+  border: none;
+  border-radius: 15px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-btn i {
+  font-size: 1.5rem;
+}
+
+/* ==== MENÚ SUPERIOR ==== */
+.menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+
+  /* Fondo semi-transparente y efecto vidrio */
+  background: rgba(255, 255, 255, 0.3); /* 🔹 ajusta el último número para más o menos transparencia */
+             /* 🔹 efecto difuminado del fondo */
+  -webkit-backdrop-filter: blur(8px);   /* compatibilidad Safari */
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 40px;
+}
+
+.menu .logo {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #b30000; /* rojo corporativo ViaPerú */
+}
+
+.menu nav ul {
+  list-style: none;
+  display: flex;
+  gap: 25px;
+  margin: 0;
+}
+
+.menu nav ul li a {
+  text-decoration: none;
+  color: #222;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.menu nav ul li a:hover {
+  color: #b30000;
+}
+
+
+/*-----------------------*/
+

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ViaPerú - Venta de Pasajes</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Archivo CSS personalizado -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===== MENÚ SUPERIOR ===== -->
+<header>
+  <div class="menu">
+    <div class="logo">ViaPerú</div>
+    <nav>
+      <ul>
+        <li><a href="#">Inicio</a></li>
+        <li><a href="#">Destinos</a></li>
+        <li><a href="#">Ofertas</a></li>
+        <li><a href="#">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <main class="main-container">
+    <div class="search-container">
+<div>
+      <label><i class="bi bi-geo-alt-fill"></i> Origen</label>
+<select id="origen" class="form-select">
+  <option value="" disabled selected hidden>Selecciona origen</option>
+</select>
+    </div>
+
+    <div>
+      <label><i class="bi bi-geo-fill"></i> Destino</label>
+<select id="destino" class="form-select">
+  <option value="" disabled selected hidden>Selecciona destino</option>
+</select>
+    </div>
+
+<div>
+  <label><i class="bi bi-calendar-event-fill"></i> Salida</label>
+  <input type="date" id="fecha_salida" class="form-control">
+</div>
+
+<div>
+  <label><i class="bi bi-calendar-check-fill"></i> Retorno</label>
+  <input type="date" id="fecha_retorno" class="form-control">
+</div>
+
+
+
+  <button class="search-btn" id="btnBuscar" type="button">
+    <i class="bi bi-search"></i>
+</button>
+    </div>
+  </main>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Modal global para mensajes (evita usar alert native) -->
+  <div class="modal fade" id="appModal" tabindex="-1" aria-labelledby="appModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="appModalTitle">Mensaje</h5>
+        </div>
+        <div class="modal-body" id="appModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" id="appModalOk" data-bs-dismiss="modal">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts del sistema -->
+  <script src="./js/destinos.js"></script>
+  <script src="./js/validarRuta.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,352 @@
+/* Indicador de tipo de viaje */
+#tipo-viaje-indicator {
+  background: linear-gradient(135deg, #e7f3ff 0%, #f0f8ff 100%);
+  border-left: 5px solid #0d6efd !important;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  animation: slideInDown 0.5s ease-out;
+}
+
+#tipo-viaje-indicator.viaje-vuelta {
+  background: linear-gradient(135deg, #fff4e6 0%, #fff8f0 100%);
+  border-left: 5px solid #fd7e14 !important;
+}
+
+#tipo-viaje-indicator.viaje-vuelta i {
+  color: #fd7e14;
+}
+
+#tipo-viaje-texto {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0d6efd;
+  margin: 0;
+}
+
+#tipo-viaje-indicator.viaje-vuelta #tipo-viaje-texto {
+  color: #fd7e14;
+}
+
+@keyframes slideInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Prevenir desbordamiento de columnas y alinear con card superior */
+.row.mb-4 {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.row.mb-4 > [class*="col-"] {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.row.mb-4 > .col-lg-4 {
+  padding-right: 12px;
+}
+
+.row.mb-4 > .col-lg-8 {
+  padding-left: 12px;
+}
+
+/* Estilos para tarjetas de horarios */
+.horarios-card-container {
+  width: 400px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Estilo para el contenedor padre con scroll */
+.card-body > div[style*="overflow-y: scroll"] {
+  scrollbar-width: thin;
+  scrollbar-color: #0d6efd #e9ecef;
+}
+
+/* Webkit scrollbar personalizado */
+.card-body > div[style*="overflow-y: scroll"]::-webkit-scrollbar {
+  width: 12px;
+}
+
+.card-body > div[style*="overflow-y: scroll"]::-webkit-scrollbar-track {
+  background: #e9ecef;
+  border-radius: 6px;
+}
+
+.card-body > div[style*="overflow-y: scroll"]::-webkit-scrollbar-thumb {
+  background: #0d6efd;
+  border-radius: 6px;
+  border: 2px solid #e9ecef;
+}
+
+.card-body > div[style*="overflow-y: scroll"]::-webkit-scrollbar-thumb:hover {
+  background: #0b5ed7;
+}
+
+/* Contenedor interno de horarios */
+#horarios-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Header de categoría */
+.categoria-header {
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-left: 4px solid #0d6efd;
+  border-radius: 4px;
+  margin-top: 10px;
+}
+
+.categoria-header:first-child {
+  margin-top: 0;
+}
+
+.categoria-header h6 {
+  font-size: 0.95rem;
+  margin-bottom: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Filtros de turno */
+.turnos-filter {
+  padding: 0 0 10px 0;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.turnos-filter .btn-group {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.turno-btn {
+  flex: 1;
+  font-size: 0.8rem;
+  padding: 10px 8px;
+  font-weight: 600;
+  border: 2px solid #0d6efd !important;
+  border-radius: 6px !important;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.turno-btn:not(.active) {
+  background-color: #fff;
+  color: #0d6efd;
+}
+
+.turno-btn:hover:not(.active) {
+  background-color: #e7f1ff;
+  transform: translateY(-2px);
+}
+
+.turno-btn.active {
+  background-color: #0d6efd;
+  color: #fff;
+  box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
+}
+
+.turno-btn i {
+  font-size: 0.9rem;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
+.horario-item {
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1.5px solid #dee2e6;
+  border-radius: 6px;
+  background-color: #fff;
+  font-size: 0.85rem;
+  min-height: 85px;
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.horario-item .form-check {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+}
+
+.horario-item .form-check-label {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.horario-item h6 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.horario-item:hover {
+  border-color: #0d6efd;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.horario-item:has(input:checked) {
+  border-color: #0d6efd;
+  background-color: #e7f1ff;
+}
+
+.horario-item input:checked ~ label {
+  color: #0d6efd;
+}
+
+/* Estilos para tarjetas de precios */
+.precio-card {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid #dee2e6;
+}
+
+.precio-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  border-color: #0d6efd;
+}
+
+.precio-card input:checked ~ label {
+  color: #0d6efd;
+}
+
+.precio-card:has(input:checked) {
+  border-color: #0d6efd;
+  background-color: #e7f1ff;
+}
+
+/* Estilos para el layout del bus */
+.bus-layout-wrapper {
+  position: relative;
+  border: 1.5px solid #dee2e6;
+  border-radius: 6px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.bus-layout {
+  background: transparent;
+  padding: 20px;
+  border-radius: 0;
+  border: none;
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.seats-container {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  height: 200px;
+  margin: 0 auto;
+  display: block;
+  background: transparent;
+  border: none;
+}
+
+.bus-image {
+  width: 100%;
+  max-width: 800px;
+  height: 200px;
+  display: block;
+  object-fit: cover;
+  margin: 0 auto;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Estilos para los asientos */
+.seat {
+  position: absolute;
+  width: 35px;
+  height: 35px;
+  border: 2px solid #198754;
+  background: rgba(209, 231, 221, 0.9);
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 12px;
+  transition: all 0.2s;
+  z-index: 10;
+}
+
+.seat:hover:not(.ocupado) {
+  transform: scale(1.15);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+  z-index: 20;
+}
+
+.seat.ocupado {
+  background: rgba(248, 215, 218, 0.9);
+  border-color: #dc3545;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.seat.seleccionado {
+  background: rgba(13, 110, 253, 0.95);
+  border-color: #0a58ca;
+  color: white;
+  transform: scale(1.1);
+  z-index: 15;
+}
+
+/* Estilos para selector de pisos */
+.floor-selector {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.floor-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: #e9ecef;
+  color: #6c757d;
+}
+
+.floor-btn.active {
+  background-color: #003366;
+  color: white;
+}
+
+.floor-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
