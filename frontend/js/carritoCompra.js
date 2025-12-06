@@ -87,9 +87,8 @@ function agregarSeleccionAlCarrito() {
     
     const horarioId = horarioSeleccionado.value;
     
-    // Obtener hora de salida del label del horario
-    const horarioLabel = horarioSeleccionado.closest('.form-check').querySelector('.horario-tiempo');
-    const horaSalida = horarioLabel ? horarioLabel.textContent.split(' ')[0] : 'N/A';
+    // Obtener hora de salida directamente del atributo data-hora-salida
+    const horaSalida = horarioSeleccionado.getAttribute('data-hora-salida') || 'N/A';
     
     // Obtener origen y destino de la tarjeta de ruta
     const rutaTitulo = document.getElementById('ruta-title')?.textContent || '';
@@ -262,9 +261,19 @@ function continuarConVuelta() {
     console.log('🔄 Continuando con selección de VUELTA');
     
     const urlParams = new URLSearchParams(window.location.search);
-    const fechaRetorno = urlParams.get('fecha_retorno');
+    let fechaRetorno = urlParams.get('fecha_retorno');
+    // Si no está en la URL, buscar en el input oculto
+    if (!fechaRetorno) {
+        const fechaRetornoInput = document.getElementById('fecha_retorno_hidden');
+        if (fechaRetornoInput && fechaRetornoInput.value) {
+            fechaRetorno = fechaRetornoInput.value;
+        }
+    }
     const origen = urlParams.get('origen');
     const destino = urlParams.get('destino');
+    // Obtener ruta_id del input oculto
+    const rutaIdInput = document.getElementById('ruta_id');
+    const rutaId = rutaIdInput ? rutaIdInput.value : '';
     
     if (!fechaRetorno) {
         alert('No hay fecha de retorno configurada');
@@ -287,7 +296,8 @@ function continuarConVuelta() {
     }
     
     // Recargar la página con los parámetros invertidos para la vuelta
-    const nuevaUrl = `Reservas.php?origen=${destino}&destino=${origen}&fecha=${fechaRetorno}&tipo=vuelta`;
+    // Usar fechaRetorno como la nueva fecha
+    const nuevaUrl = `Reservas.php?origen=${destino}&destino=${origen}&fecha=${fechaRetorno}&ruta=${rutaId}&tipo=vuelta`;
     
     // Mostrar mensaje
     mostrarNotificacion('Cargando opciones de vuelta...');
@@ -373,7 +383,7 @@ function actualizarListaCarrito() {
                             <small class="text-muted">${item.fecha} - ${item.hora_salida}</small>
                             <div><strong>${item.origen} → ${item.destino}</strong></div>
                             <small>Bus: ${item.placa} (${item.categoria})</small><br>
-                            <small>Asientos: ${item.asientos.join(', ')}</small>
+                            <small>Asientos: ${item.asientos.map(a => a.numero || a.id || a).join(', ')}</small>
                             <div class="mt-1">
                                 <strong class="text-success">S/ ${item.subtotal.toFixed(2)}</strong>
                                 <small class="text-muted">(${item.asientos.length} × S/ ${item.precio_unitario.toFixed(2)})</small>

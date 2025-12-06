@@ -1,3 +1,4 @@
+<div class="d-flex align-items-center" style="min-width: 100px;">
 <!doctype html>
 <html lang="es">
 <head>
@@ -105,37 +106,21 @@
         </div>
       </div>
     </div>
+      <!-- Div replicado, diseño igual al de VIAJE DE IDA pero en rojo y vacío -->
+      <div class="alert alert-danger border-start border-5 border-danger mb-3 d-flex justify-content-between align-items-center" id="precios">
+        <div class="d-flex flex-row align-items-center w-100 gap-3">
+          <div class="d-flex align-items-center" style="min-width: 140px;">
+            <i class="bi bi-cash-coin fs-3 me-2 text-danger"></i>
+            <h5 class="alert-heading mb-0">
+              <strong id="texto-replicado">PRECIOS</strong>
+            </h5>
+          </div>
+          <div class="flex-grow-1" id="precios-lista"></div>
+        </div>
+      </div>
 
     <!-- Carrito de Compras (Collapsible) -->
-    <div class="card mb-3 border-success">
-      <div class="card-header bg-success text-white py-2" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseCarrito">
-        <div class="d-flex justify-content-between align-items-center">
-          <h6 class="mb-0">
-            <i class="bi bi-cart3 me-2"></i>Mi Carrito de Compras
-            <span class="badge bg-light text-success ms-2" id="badge-carrito" style="display: none;">0</span>
-          </h6>
-          <i class="bi bi-chevron-down"></i>
-        </div>
-      </div>
-      <div class="collapse show" id="collapseCarrito">
-        <div class="card-body" id="lista-carrito">
-          <p class="text-muted text-center">No hay items en el carrito</p>
-        </div>
-        <div class="card-footer bg-light">
-          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <button type="button" class="btn btn-sm btn-outline-danger" onclick="vaciarCarrito()">
-              <i class="bi bi-trash"></i> Vaciar
-            </button>
-            <button type="button" class="btn btn-sm btn-warning" onclick="seleccionarVuelta()" id="btn-seleccionar-vuelta">
-              <i class="bi bi-arrow-left-right"></i> Agregar Vuelta
-            </button>
-            <button type="button" class="btn btn-sm btn-success" onclick="procederAlPago()">
-              <i class="bi bi-credit-card"></i> Pagar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- Carrito de Compras (Collapsible) MOVIDO AL FINAL -->
 
     <form id="reservaForm">
 
@@ -210,6 +195,36 @@
   </form>
   
   <div id="resultado" class="mt-4"></div>
+      <!-- Carrito de Compras (Collapsible) MOVIDO AL FINAL -->
+      <div class="card mb-3 border-success">
+        <div class="card-header bg-success text-white py-2" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseCarrito">
+          <div class="d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">
+              <i class="bi bi-cart3 me-2"></i>Mi Carrito de Compras
+              <span class="badge bg-light text-success ms-2" id="badge-carrito" style="display: none;">0</span>
+            </h6>
+            <i class="bi bi-chevron-down"></i>
+          </div>
+        </div>
+        <div class="collapse show" id="collapseCarrito">
+          <div class="card-body" id="lista-carrito">
+            <p class="text-muted text-center">No hay items en el carrito</p>
+          </div>
+          <div class="card-footer bg-light">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-outline-danger" onclick="vaciarCarrito()">
+                <i class="bi bi-trash"></i> Vaciar
+              </button>
+              <button type="button" class="btn btn-sm btn-warning" onclick="continuarConVuelta()" id="btn-seleccionar-vuelta">
+                <i class="bi bi-arrow-left-right"></i> Agregar Vuelta
+              </button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="irARegistroPasajeros()">
+                <i class="bi bi-arrow-right-circle"></i> Continuar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
   </div>
 
 </div>
@@ -295,98 +310,14 @@
 <script src="js/carritoCompra.js"></script>
 
 <script>
-// Función para proceder al pago
-function procederAlPago() {
+function irARegistroPasajeros() {
   const carrito = obtenerCarritoParaPago();
-  
   if (!carrito) return;
-  
-  console.log('💳 Procediendo al pago:', carrito);
-  
-  // Mostrar resumen
-  const totalAsientos = carrito.total_asientos;
-  const totalPrecio = carrito.total_precio.toFixed(2);
-  
-  if (confirm(`¿Proceder con la compra?\n\nTotal asientos: ${totalAsientos}\nTotal a pagar: S/ ${totalPrecio}`)) {
-    // Aquí redirigir a página de datos de pasajeros
-    // Por ahora solo mostrar info
-    alert('Función de pago en desarrollo.\n\nDatos del carrito guardados en localStorage como "carritoViaPerú"');
-    console.log('Carrito completo:', JSON.stringify(carrito, null, 2));
-  }
+  // Guardar el carrito en localStorage para la siguiente página
+  localStorage.setItem('carritoViaPerú', JSON.stringify(carrito));
+  // Redirigir a la página de registros de pasajeros
+  window.location.href = 'Registros.php';
 }
-
-// Función para seleccionar viaje de vuelta manualmente
-function seleccionarVuelta() {
-  console.log('🔄 Seleccionar vuelta manualmente');
-  
-  // Verificar si hay items en el carrito
-  if (typeof carritoCompras === 'undefined' || carritoCompras.length === 0) {
-    alert('Primero debes agregar asientos de ida al carrito');
-    return;
-  }
-  
-  // Obtener fecha de retorno directamente del DOM
-  const inputFechaRetorno = document.getElementById('fecha_retorno_hidden');
-  let fechaRetorno = inputFechaRetorno ? inputFechaRetorno.value : '';
-  
-  console.log('✅ Fecha retorno obtenida desde DOM:', fechaRetorno);
-  
-  // Si aún no hay fecha de retorno, preguntar
-  if (!fechaRetorno) {
-    fechaRetorno = prompt('Ingresa la fecha de retorno (YYYY-MM-DD):', '');
-    if (!fechaRetorno) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaRetorno)) {
-      alert('Formato de fecha inválido. Usa: YYYY-MM-DD');
-      return;
-    }
-  }
-  
-  // Obtener datos del primer item del carrito
-  const primerItem = carritoCompras[0];
-  const rutaId = primerItem.ruta_id;
-  
-  console.log('Redirigiendo a vuelta:', { ruta_id: rutaId, fecha: fechaRetorno });
-  
-  // Redirigir a la página de vuelta usando ruta_id (igual que IDA)
-  const nuevaUrl = `Reservas.php?ruta=${rutaId}&fecha=${fechaRetorno}&tipo=vuelta`;
-  
-  if (typeof mostrarNotificacion === 'function') {
-    mostrarNotificacion('Cargando opciones de vuelta...');
-  }
-  
-  setTimeout(() => {
-    window.location.href = nuevaUrl;
-  }, 500);
-}
-
-// Ocultar/mostrar botón de "Agregar Vuelta" según si hay fecha de retorno
-document.addEventListener('DOMContentLoaded', function() {
-  console.log('🔍 Verificando fecha de retorno desde DOM...');
-  
-  // Leer directamente del input hidden que se llena en loadReservaData.js
-  const inputFechaRetorno = document.getElementById('fecha_retorno_hidden');
-  const fechaRetorno = inputFechaRetorno ? inputFechaRetorno.value : '';
-  const tieneFechaRetorno = !!fechaRetorno;
-  
-  console.log('Fecha de retorno en DOM:', fechaRetorno);
-  console.log('✅ RESULTADO: ¿Tiene fecha de retorno?', tieneFechaRetorno);
-  
-  // Buscar botón
-  const btnVuelta = document.getElementById('btn-seleccionar-vuelta');
-  console.log('Botón encontrado:', !!btnVuelta);
-  
-  if (btnVuelta) {
-    if (tieneFechaRetorno) {
-      btnVuelta.style.display = 'inline-block';
-      console.log('✅ Botón "Agregar Vuelta" MOSTRADO');
-    } else {
-      btnVuelta.style.display = 'none';
-      console.log('⚠️ Botón "Agregar Vuelta" OCULTADO (no hay fecha de retorno)');
-    }
-  } else {
-    console.error('❌ No se encontró el botón con id "btn-seleccionar-vuelta"');
-  }
-});
 </script>
 
 </body>

@@ -6,16 +6,22 @@
 window.precioUnitario = 0;
 window.asientosSeleccionados = [];
 
-// Referencias locales
-let precioUnitario = window.precioUnitario;
-let asientosSeleccionados = window.asientosSeleccionados;
-
 /**
  * Obtiene el precio de la ruta actual desde el backend
  */
 async function obtenerPrecioRuta(rutaId, categoria) {
     try {
-        const response = await fetch(`../backend/api/getPrecio.php?ruta_id=${rutaId}&categoria=${categoria}`);
+        // Obtener el ángulo según el piso seleccionado
+        let angulo = 0;
+        if (window.busActual) {
+            // Si tienes una variable global para el piso actual, úsala aquí
+            if (window.pisoActual === 2) {
+                angulo = parseInt(window.busActual.angulo_reclinacion_segundo_piso);
+            } else {
+                angulo = parseInt(window.busActual.angulo_reclinacion_primer_piso);
+            }
+        }
+        const response = await fetch(`../backend/api/getPrecio.php?ruta_id=${rutaId}&categoria=${categoria}&angulo=${angulo}`);
         const data = await response.json();
         
         if (data.success) {
@@ -41,24 +47,20 @@ async function obtenerPrecioRuta(rutaId, categoria) {
  * Actualiza el resumen visual (cantidad y precio total)
  */
 function actualizarResumenCompra() {
+    const todos = window.asientosSeleccionados;
     console.log('📊 actualizarResumenCompra() llamada');
-    console.log('   - Precio unitario: S/', precioUnitario);
-    console.log('   - Asientos seleccionados:', asientosSeleccionados);
-    
+    console.log('   - Asientos seleccionados:', todos);
     const cantidadElement = document.getElementById('cantidad-asientos');
     const precioTotalElement = document.getElementById('precio-total');
     const precioUnitarioElement = document.getElementById('precio-unitario');
     const precioUnitarioContainer = document.getElementById('precio-unitario-container');
-    
     if (!cantidadElement || !precioTotalElement) {
         console.error('❌ Elementos DOM no encontrados');
         return;
     }
-    
-    const cantidad = asientosSeleccionados.length;
-    const precioTotal = precioUnitario * cantidad;
-    
-    console.log(`   ✓ Cálculo: ${cantidad} × S/ ${precioUnitario} = S/ ${precioTotal.toFixed(2)}`);
+    const cantidad = todos.length;
+    const precioTotal = todos.reduce((sum, a) => sum + (a.precioUnitario || 0), 0);
+    console.log(`   ✓ Cálculo: ${cantidad} asientos, total = S/ ${precioTotal.toFixed(2)}`);
     
     // Actualizar cantidad con animación
     if (cantidadElement) {
@@ -95,23 +97,56 @@ function actualizarResumenCompra() {
  * Agrega un asiento a la selección
  */
 function agregarAsientoSeleccionado(numeroAsiento) {
-    if (!window.asientosSeleccionados.includes(numeroAsiento)) {
-        window.asientosSeleccionados.push(numeroAsiento);
-        asientosSeleccionados = window.asientosSeleccionados;
-        // Sincronizar precio unitario antes de actualizar resumen
-        precioUnitario = window.precioUnitario;
-        actualizarResumenCompra();
-        if (typeof iniciarTemporizadorReserva === 'function') {
-            iniciarTemporizadorReserva();
-        }
+    // Determina el piso actual basado en el botón activo
+    const activeBtn = document.querySelector('.floor-btn.active');
+    const activeBtnId = activeBtn ? activeBtn.id : null;
+    let piso = 1; // Default
+    
+    if (activeBtnId === "floor1-btn") {
+        piso = 1;
+    } else if (activeBtnId === "floor2-btn") {
+        piso = 2;
+    }
+    
+    // Verifica si el asiento ya está en la lista considerando número y piso
+    if (!window.asientosSeleccionados.some(a => a.numero === numeroAsiento && a.piso === piso)) {
+        // Obtener datos del bus actual
+        let categoria = window.busActual ? window.busActual.categoria : '';
+        let angulo = piso === 2 ? parseInt(window.busActual.angulo_reclinacion_segundo_piso) : parseInt(window.busActual.angulo_reclinacion_primer_piso);
+        let rutaId = document.getElementById('ruta_id') ? document.getElementById('ruta_id').value : '';
+        // Consultar el precio unitario exacto desde el backend
+
+console.log('estoy en el piso '+piso);
+        console.log('datos'  + ' c:'+categoria+' a:'+angulo)
+        fetch(`../backend/api/getPrecio.php?ruta_id=${rutaId}&categoria=${encodeURIComponent(categoria)}&angulo=${angulo}`)
+            .then(response => response.json())
+            .then(data => {
+                let precioUnitarioAsiento = (data.success && data.precio) ? data.precio : 0;
+                let asientoObj = { numero: numeroAsiento, piso, categoria, angulo, precioUnitario: precioUnitarioAsiento };
+                window.asientosSeleccionados.push(asientoObj);
+                asientosSeleccionados = window.asientosSeleccionados;
+                actualizarResumenCompra();
+                if (typeof iniciarTemporizadorReserva === 'function') {
+                    iniciarTemporizadorReserva();
+                }
+            });
     }
 }
 
 function quitarAsientoSeleccionado(numeroAsiento) {
-    window.asientosSeleccionados = window.asientosSeleccionados.filter(a => a !== numeroAsiento);
+    // Determina el piso actual basado en el botón activo
+    const activeBtn = document.querySelector('.floor-btn.active');
+    const activeBtnId = activeBtn ? activeBtn.id : null;
+    let piso = 1; // Default
+    
+    if (activeBtnId === "floor1-btn") {
+        piso = 1;
+    } else if (activeBtnId === "floor2-btn") {
+        piso = 2;
+    }
+    
+    window.asientosSeleccionados = window.asientosSeleccionados.filter(a => !(a.numero === numeroAsiento && a.piso === piso));
     asientosSeleccionados = window.asientosSeleccionados;
-    // Sincronizar precio unitario antes de actualizar resumen
-    precioUnitario = window.precioUnitario;
     actualizarResumenCompra();
     if (typeof iniciarTemporizadorReserva === 'function') {
         iniciarTemporizadorReserva();
@@ -148,15 +183,28 @@ async function inicializarResumenCompra(rutaId, categoria) {
     console.log('\n🔄 ===== INICIALIZANDO RESUMEN DE COMPRA =====');
     console.log(`   📍 Ruta ID: ${rutaId}`);
     console.log(`   🎫 Categoría: "${categoria}"`);
-    console.log(`   🔗 URL: ../backend/api/getPrecio.php?ruta_id=${rutaId}&categoria=${encodeURIComponent(categoria)}`);
-    
-    // NO limpiar selección previa - permitir múltiples selecciones
-    // Solo limpiar el precio anterior
-    
-    // Obtener precio de la ruta
-    const precio = await obtenerPrecioRuta(rutaId, categoria);
-    console.log(`   💰 Precio recibido: S/ ${precio}`);
-    
+    // Determinar el ángulo correcto según el piso seleccionado
+    let angulo = 0;
+    if (window.busActual) {
+        if (window.pisoActual === 2) {
+            angulo = parseInt(window.busActual.angulo_reclinacion_segundo_piso);
+        } else {
+            angulo = parseInt(window.busActual.angulo_reclinacion_primer_piso);
+        }
+    }
+    console.log(`   🔗 URL: ../backend/api/getPrecio.php?ruta_id=${rutaId}&categoria=${encodeURIComponent(categoria)}&angulo=${angulo}`);
+    // Obtener precio de la ruta con el ángulo correcto
+    const response = await fetch(`../backend/api/getPrecio.php?ruta_id=${rutaId}&categoria=${encodeURIComponent(categoria)}&angulo=${angulo}`);
+    const data = await response.json();
+    let precio = 0;
+    if (data.success) {
+        precio = data.precio;
+        window.precioUnitario = precio;
+        console.log(`   💰 Precio recibido: S/ ${precio}`);
+    } else {
+        window.precioUnitario = 0;
+        console.error('❌ Error al obtener precio:', data.message);
+    }
     // Actualizar visual
     actualizarResumenCompra();
     console.log('✅ Inicialización completada\n');

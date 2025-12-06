@@ -180,7 +180,7 @@ function renderReservaData(data) {
           <div class="card mb-1" style="border: 1px solid #dee2e6; background: white;">
             <div class="card-body p-2">
               <div class="form-check mb-0">
-                <input class="form-check-input" type="radio" name="horario_id" id="horario_${h.horario_id}" value="${h.horario_id}" data-categoria="${h.bus_categoria}" data-ruta-id="${h.ruta_id}" style="margin-top: 0.2rem;">
+                <input class="form-check-input" type="radio" name="horario_id" id="horario_${h.horario_id}" value="${h.horario_id}" data-categoria="${h.bus_categoria}" data-ruta-id="${h.ruta_id}" data-hora-salida="${h.hora_salida}" style="margin-top: 0.2rem;">
                 <label class="form-check-label w-100" for="horario_${h.horario_id}">
                   <div class="d-flex justify-content-between align-items-center" style="margin-bottom: 3px;">
                     <div>
@@ -209,6 +209,19 @@ function renderReservaData(data) {
       
       container.innerHTML = htmlTotal;
       console.log('✓ Renderizado completado\n');
+
+      // Agregar event listener para cargar bus al seleccionar horario
+      setTimeout(() => {
+        document.querySelectorAll('input[name="horario_id"]').forEach(radio => {
+          radio.addEventListener('change', function() {
+            const horarioId = this.value;
+            const fecha = new URLSearchParams(window.location.search).get('fecha');
+            if (window.cargarBusInfo && horarioId && fecha) {
+              window.cargarBusInfo(horarioId, fecha);
+            }
+          });
+        });
+      }, 100);
     };
 
     // Renderizar MAÑANA por defecto al cargar
@@ -266,32 +279,27 @@ function renderReservaData(data) {
     horariosContainer.innerHTML = '<p class="text-muted p-3">No hay horarios configurados para esta ruta.</p>';
   }
 
-  // Renderizar precios (sección eliminada del diseño)
-  const preciosContainer = document.getElementById('precios-container');
-  if (preciosContainer) {
-    preciosContainer.innerHTML = '';
-    
+  // Mostrar precios en el div rojo, al costado del título
+  const preciosListaDiv = document.getElementById('precios-lista');
+  if (preciosListaDiv) {
+    let html = '';
     if (precios && precios.length > 0) {
+      html += '<div class="w-100 d-flex justify-content-center align-items-center flex-wrap gap-3">';
       precios.forEach(p => {
-        const precioItem = `
-          <div class="col-md-4">
-            <div class="card h-100 precio-card">
-              <div class="card-body text-center">
-                <div class="form-check">
-                  <input class="form-check-input" type="radio" name="precio_id" id="precio_${p.precio_id}" value="${p.precio_id}">
-                  <label class="form-check-label w-100" for="precio_${p.precio_id}">
-                    <h6 class="mb-2">${p.categoria}</h6>
-                    <h4 class="text-primary">S/ ${parseFloat(p.precio).toFixed(2)}</h4>
-                  </label>
-                </div>
-              </div>
+        html += `
+          <div class="card border-danger precio-card" style="min-width: 130px; max-width: 160px;">
+            <div class="card-body text-center p-2">
+              <h6 class="mb-2">${p.categoria}</h6>
+              <h4 class="text-danger mb-2">S/ ${parseFloat(p.precio).toFixed(2)}</h4>
+              <div class="fw-bold text-muted" style="font-size:0.95rem;">${p.angulo_reclinacion}&deg;</div>
             </div>
           </div>
         `;
-        preciosContainer.innerHTML += precioItem;
       });
+      html += '</div>';
     } else {
-      preciosContainer.innerHTML = '<p class="text-muted">No hay tarifas configuradas para esta ruta.</p>';
+      html = '<p class="text-muted">No hay tarifas configuradas para esta ruta.</p>';
     }
+    preciosListaDiv.innerHTML = html;
   }
 }

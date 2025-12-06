@@ -51,7 +51,7 @@ try {
 
     // Precios activos para todas las rutas relacionadas
     $placeholders = str_repeat('?,', count($rutasIds) - 1) . '?';
-    $sqlPrecios = "SELECT precio_id, ruta_id, categoria, precio 
+    $sqlPrecios = "SELECT precio_id, ruta_id, categoria, precio, angulo_reclinacion 
                    FROM Precios 
                    WHERE ruta_id IN ($placeholders) AND activo = 1
                    ORDER BY CASE categoria 

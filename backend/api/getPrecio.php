@@ -10,17 +10,19 @@ try {
     // Obtener parámetros
     $ruta_id = isset($_GET['ruta_id']) ? intval($_GET['ruta_id']) : 0;
     $categoria = isset($_GET['categoria']) ? trim($_GET['categoria']) : '';
-    
-    error_log("Parsed - ruta_id: $ruta_id, categoria: '$categoria'");
+    $angulo = isset($_GET['angulo']) ? intval($_GET['angulo']) : 0;
 
-    if ($ruta_id === 0 || empty($categoria)) {
+    error_log("Parsed - ruta_id: $ruta_id, categoria: '$categoria', angulo: $angulo");
+
+    if ($ruta_id === 0 || empty($categoria) || $angulo === 0) {
         error_log("ERROR: Parámetros inválidos");
         echo json_encode([
             'success' => false,
             'message' => 'Parámetros inválidos',
             'debug' => [
                 'ruta_id' => $ruta_id,
-                'categoria' => $categoria
+                'categoria' => $categoria,
+                'angulo' => $angulo
             ]
         ]);
         exit;
@@ -31,10 +33,11 @@ try {
             FROM Precios 
             WHERE ruta_id = ? 
             AND categoria COLLATE Latin1_General_CI_AI = ? COLLATE Latin1_General_CI_AI
+            AND angulo_reclinacion = ?
             AND activo = 1";
-    
+
     $stmt = $conn->prepare($sql);
-    $stmt->execute([$ruta_id, $categoria]);
+    $stmt->execute([$ruta_id, $categoria, $angulo]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if ($row) {

@@ -1,10 +1,47 @@
+/* Tarjetas de precios llamativas */
+.precio-card {
+  border-radius: 12px !important;
+  box-shadow: 0 2px 12px rgba(220,53,69,0.08);
+  background: #fff;
+  transition: transform 0.18s, box-shadow 0.18s;
+  border-width: 2px !important;
+}
+.precio-card:hover {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 6px 24px rgba(220,53,69,0.18);
+  border-color: #dc3545 !important;
+}
+.precio-card h4 {
+  font-size: 1.35rem;
+  font-weight: bold;
+  color: #dc3545 !important;
+  margin-bottom: 0.5rem;
+}
+.precio-card h6 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #333;
+}
 /* Indicador de tipo de viaje */
+/* Alto igual para div replicado y original */
+
 #tipo-viaje-indicator {
   background: linear-gradient(135deg, #e7f3ff 0%, #f0f8ff 100%);
   border-left: 5px solid #0d6efd !important;
   padding: 1rem 1.25rem;
   margin-bottom: 1rem;
   animation: slideInDown 0.5s ease-out;
+  min-height: 88px;
+}
+
+/* Indicador de precios (rojo) */
+#precios {
+  background: linear-gradient(135deg, #ffe5e5 0%, #fff0f0 100%);
+  border-left: 5px solid #dc3545 !important;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  animation: slideInDown 0.5s ease-out;
+  min-height: 88px;
 }
 
 #tipo-viaje-indicator.viaje-vuelta {

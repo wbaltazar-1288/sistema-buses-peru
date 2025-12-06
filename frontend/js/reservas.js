@@ -1,3 +1,5 @@
+  // Log de depuración para ver cómo se asigna la letra de fila
+ // console.log(`Asiento ${numero}: yPercent=${yPercent}, fila='${letraFila}', identificador='${identificadorAsiento}'`);
 // Variables globales para el bus actual
 let busActual = null;
 window.busActual = null; // Hacer accesible desde otros scripts
@@ -19,9 +21,11 @@ function generarAsientos(numAsientos, asientosOcupados = [], esPrimerPiso = fals
   container.innerHTML = `<img src="${imagenBus}" alt="Bus" class="bus-image">`;
   
   if (esPrimerPiso) {
+    window.pisoActual = 1;
     // CONFIGURACIÓN ESPECIAL PARA PRIMER PISO
     generarAsientosPrimerPiso(container, numAsientos, asientosOcupados, anguloReclinacion);
   } else {
+    window.pisoActual = 2;
     // CONFIGURACIÓN PARA SEGUNDO PISO
     generarAsientosSegundoPiso(container, numAsientos, asientosOcupados, anguloReclinacion);
   }
@@ -401,8 +405,17 @@ function agregarBano(container) {
 function crearAsiento(container, numero, xPercent, yPercent, asientosOcupados = [], anguloReclinacion = null) {
   const seat = document.createElement('div');
   seat.className = 'seat';
-  seat.textContent = numero;
-  seat.dataset.asiento = numero;
+  // Identificador estándar: P1-01, P2-01, etc.
+  let piso = 2;
+  if (typeof window.pisoActual !== 'undefined') {
+    piso = window.pisoActual;
+  } else if (container && container.dataset && container.dataset.piso) {
+    piso = parseInt(container.dataset.piso) || 2;
+  }
+  const numAsientoStr = numero.toString().padStart(2, '0');
+  const identificadorAsiento = `P${piso}-${numAsientoStr}`;
+  seat.textContent = numero; // Visualmente sigue mostrando el número
+  seat.dataset.asiento = identificadorAsiento; // Para selección y guardado
   seat.style.left = xPercent + '%';
   seat.style.top = yPercent + '%';
   seat.style.transform = 'translate(-50%, -50%)';
@@ -574,14 +587,27 @@ window.cargarBusInfo = function(horarioId, fecha) {
         
         // SIEMPRE cargar el Piso 1 por defecto al seleccionar un horario
         const pisoAMostrar = 1;
-        
+        window.pisoActual = pisoAMostrar; // <--- Asegura que el piso actual se inicializa correctamente
         console.log(`\n🎯 Cargando AUTOMÁTICAMENTE piso ${pisoAMostrar} (Piso 1 por defecto)`);
-        
         // Cargar asientos del piso 1 inmediatamente (con layout especial para primer piso)
         generarAsientos(busActual.asientos_primer_piso, asientosOcupados, true);
-        
-        // Actualizar variable global
-        pisoActual = pisoAMostrar;
+      // Listeners para los botones de piso
+      document.addEventListener('DOMContentLoaded', function() {
+        const btnPiso1 = document.getElementById('floor1-btn');
+        const btnPiso2 = document.getElementById('floor2-btn');
+        if (btnPiso1) {
+          btnPiso1.addEventListener('click', function() {
+            window.pisoActual = 1;
+            console.log('Piso actual cambiado a 1');
+          });
+        }
+        if (btnPiso2) {
+          btnPiso2.addEventListener('click', function() {
+            window.pisoActual = 2;
+            console.log('Piso actual cambiado a 2');
+          });
+        }
+      });
       } else {
         console.error('❌ Error en respuesta:', data.message);
       }
@@ -676,14 +702,14 @@ function cambiarPiso(numPiso) {
 document.addEventListener('DOMContentLoaded', function() {
   const floor1Btn = document.getElementById('floor1-btn');
   const floor2Btn = document.getElementById('floor2-btn');
-  
-  if (floor1Btn && floor2Btn) {
+  if (!floor1Btn || !floor2Btn) {
+    console.warn('Botones de piso no encontrados en el DOM. Se omite la funcionalidad de cambio de piso.');
+  } else {
     floor1Btn.addEventListener('click', function() {
       floor1Btn.classList.add('active');
       floor2Btn.classList.remove('active');
       cambiarPiso(1);
     });
-    
     floor2Btn.addEventListener('click', function() {
       floor2Btn.classList.add('active');
       floor1Btn.classList.remove('active');
@@ -754,8 +780,8 @@ document.addEventListener('DOMContentLoaded', function() {
 // Restaurar asientos seleccionados
 function restaurarAsientosSeleccionados() {
   if (!window.asientosSeleccionados || window.asientosSeleccionados.length === 0) return;
-  window.asientosSeleccionados.forEach(numAsiento => {
-    const seatElement = document.querySelector(`.seat[data-asiento="${numAsiento}"]`);
+  window.asientosSeleccionados.forEach(idAsiento => {
+    const seatElement = document.querySelector(`.seat[data-asiento="${idAsiento}"]`);
     if (seatElement && !seatElement.classList.contains('ocupado')) {
       seatElement.classList.add('seleccionado');
       // Aplicar color azul transparente
